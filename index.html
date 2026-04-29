@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bastian Wolf — Programa 1:1</title>
+
+<style>
+  :root {
+    --bg: #000000;
+    --bg-elev: #0a0a0a;
+    --text: #ffffff;
+    --text-dim: #707070;
+    --accent: #FFD60A;
+    --accent-dim: #FFD60A22;
+    --border: #1a1a1a;
+    --border-focus: #FFD60A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Fondo: grid sutil + glow amarillo */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 214, 10, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 214, 10, 0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -30%;
+    right: -20%;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(255, 214, 10, 0.06) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(50px);
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 56px 28px 72px;
+  }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 64px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar .dot {
+    color: var(--accent);
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 56px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    font-weight: 500;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+  }
+
+  h1 {
+    font-size: clamp(36px, 6.5vw, 64px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 20px;
+  }
+
+  h1 .accent {
+    color: var(--accent);
+  }
+
+  h1 .slash {
+    color: var(--accent);
+    font-weight: 300;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  .subtitle .divider {
+    color: var(--accent);
+    margin: 0 10px;
+  }
+
+  /* Intro */
+  .intro {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 56px;
+    line-height: 1.7;
+    max-width: 540px;
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  /* Fields */
+  .field {
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: var(--text);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .label .num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .label .req {
+    color: var(--accent);
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    transition: border-color 0.3s ease;
+    outline: none;
+    font-weight: 400;
+  }
+
+  input:focus,
+  textarea:focus {
+    border-bottom-color: var(--border-focus);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #333;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 70px;
+    line-height: 1.5;
+  }
+
+  /* Radio */
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: var(--bg-elev);
+  }
+
+  .radio-option:hover {
+    border-color: var(--accent-dim);
+    transform: translateX(4px);
+  }
+
+  .radio-option input[type="radio"] {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--text-dim);
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: border-color 0.2s;
+  }
+
+  .radio-option input[type="radio"]:checked {
+    border-color: var(--accent);
+  }
+
+  .radio-option input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  .radio-option:has(input:checked) {
+    border-color: var(--accent);
+    background: rgba(255, 214, 10, 0.04);
+  }
+
+  .radio-option span {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  /* Submit */
+  .submit-wrap {
+    margin-top: 56px;
+    border-top: 1px solid var(--border);
+    padding-top: 32px;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 22px 28px;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  button[type="submit"] svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.25s ease;
+  }
+
+  button[type="submit"]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.6s ease;
+  }
+
+  button[type="submit"]:hover {
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(255, 214, 10, 0.3);
+  }
+
+  button[type="submit"]:hover::before {
+    left: 100%;
+  }
+
+  button[type="submit"]:hover svg {
+    transform: translateX(4px);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 9px;
+    color: #333;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+
+  .footer .accent { color: var(--accent); }
+
+  /* Success */
+  .success {
+    display: none;
+    text-align: center;
+    padding: 80px 20px;
+  }
+
+  .success.active { display: block; }
+  .form-wrap.hidden { display: none; }
+
+  .success h2 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .success p {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .success .check {
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    color: var(--accent);
+    font-size: 28px;
+    box-shadow: 0 0 30px var(--accent-dim);
+  }
+
+  .success .redirect-info {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 40px 20px 60px; }
+    h1 { font-size: 44px; }
+    .topbar { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="form-wrap">
+
+      <div class="topbar">
+        <span>BW <span class="dot">/</span> 01</span>
+        <span>STATUS <span class="dot">●</span> ABIERTO</span>
+      </div>
+
+      <header class="header">
+        <div class="badge">PROGRAMA EXCLUSIVO 1:1</div>
+        <h1>BASTIAN<br><span class="slash">/</span> <span class="accent">WOLF</span></h1>
+        <div class="subtitle">
+          POSTULACIÓN<span class="divider">/</span>MENTORÍA PERSONALIZADA
+        </div>
+      </header>
+
+      <p class="intro">
+        Completa este formulario para postular al programa 1:1. Revisaré tu información personalmente y te contactaré por WhatsApp si calificas.
+      </p>
+
+      <form id="postForm" novalidate>
+        <div class="field">
+          <label class="label" for="nombre">
+            <span class="num">[01]</span>
+            <span>NOMBRE COMPLETO</span>
+            <span class="req">*</span>
+          </label>
+          <input type="text" id="nombre" name="nombre" placeholder="> Tu nombre y apellido" required>
+        </div>
+
+        <div class="field">
+          <label class="label" for="correo">
+            <span class="num">[02]</span>
+            <span>CORREO ELECTRÓNICO</span>
+            <span class="req">*</span>
+          </label>
+          <input type="email" id="correo" name="correo" placeholder="> tu@email.com" required>
+        </div>
+
+        <div class="field">
+          <label class="label" for="telefono">
+            <span class="num">[03]</span>
+            <span>TELÉFONO / WHATSAPP</span>
+            <span class="req">*</span>
+          </label>
+          <input type="tel" id="telefono" name="telefono" placeholder="> +56 9 1234 5678" required>
+        </div>
+
+        <div class="field">
+          <label class="label" for="interes">
+            <span class="num">[04]</span>
+            <span>¿POR QUÉ TE INTERESAN LOS AUTOS?</span>
+            <span class="req">*</span>
+          </label>
+          <textarea id="interes" name="interes" placeholder="> Cuéntame qué te motiva, qué buscas lograr..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label class="label">
+            <span class="num">[05]</span>
+            <span>¿INVERTIRÍAS EN UN PROGRAMA PERSONALIZADO?</span>
+            <span class="req">*</span>
+          </label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="inversion" value="si" required>
+              <span>Sí, estoy listo para invertir en mi formación</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="inversion" value="depende">
+              <span>Depende del programa y los resultados</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="inversion" value="no">
+              <span>No, solo busco información gratuita</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="submit-wrap">
+          <button type="submit">
+            ENVIAR Y CONTACTAR POR WHATSAPP
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="footer">
+        BASTIAN WOLF <span class="accent">×</span> PROGRAMA 1:1 <span class="accent">×</span> 2026
+      </div>
+    </div>
+
+    <div class="success" id="success">
+      <div class="check">✓</div>
+      <h2>POSTULACIÓN ENVIADA</h2>
+      <p>Te estamos redirigiendo a WhatsApp para finalizar tu postulación...</p>
+      <div class="redirect-info">REDIRIGIENDO <span style="color:var(--accent)">●</span></div>
+    </div>
+  </div>
+
+<script>
+  // ============================================
+  // CONFIGURACIÓN
+  // ============================================
+  // Link de WhatsApp de Bastian Wolf:
+  const WHATSAPP_LINK = "https://wa.link/jts4an";
+  const REDIRECT_DELAY_MS = 1500; // tiempo antes de redireccionar
+  // ============================================
+
+  const form = document.getElementById('postForm');
+  const formWrap = document.querySelector('.form-wrap');
+  const success = document.getElementById('success');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form).entries());
+    console.log('Postulación:', data);
+
+    // Aquí podrías enviar la data a un webhook (GHL, Zapier, Sheets, etc.)
+    // fetch('TU_WEBHOOK_URL', { method: 'POST', body: JSON.stringify(data) });
+
+    // Mostrar pantalla de éxito
+    formWrap.classList.add('hidden');
+    success.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Redirigir a WhatsApp (wa.link no acepta parámetros, va directo)
+    setTimeout(() => {
+      window.location.href = WHATSAPP_LINK;
+    }, REDIRECT_DELAY_MS);
+  });
+</script>
+</body>
+</html>
